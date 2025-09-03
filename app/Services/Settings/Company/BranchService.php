@@ -3,6 +3,7 @@
 namespace App\Services\Settings\Company;
 
 use App\Models\Branch;
+use App\Models\Project;
 
 class BranchService
 {
@@ -36,6 +37,33 @@ class BranchService
 
         $branch = Branch::findOrFail($id);
         $branch->update($input);
+
+        return $branch;
+    }
+
+    public function storeProject($request)
+    {
+        $input = $request->only(['name', 'address', 'city', 'state', 'zip_code', 'latitude','status', 'longitude', 'radius','tanggal','type','nohp','tanggal_akhir']);
+
+        $branch = Project::create($input);
+
+        return $branch;
+    }
+
+    public function updateProject($id, $request)
+    {
+        $input = $request->only(['name', 'address', 'city', 'state', 'zip_code', 'latitude','status', 'longitude', 'radius','tanggal','type','nohp','tanggal_akhir']);
+
+        $branch = Project::findOrFail($id);
+        $branch->update($input);
+
+        return $branch;
+    }
+
+    public function deleteProject($id)
+    {
+        $branch = Project::findOrFail($id);
+        $branch->delete();
 
         return $branch;
     }

@@ -8,70 +8,87 @@ use App\Http\Controllers\Controller;
 
 class ApiBaseController extends Controller
 {
+    /**
+     * Return error response
+     *
+     * @param mixed $exception
+     * @param int $status
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function exceptionError($exception, $status = 400)
     {
+        // Pastikan status code valid
+        if ($status < 100 || $status > 599) {
+            $status = 400; // fallback
+        }
+
         return response()->json([
             'meta' => [
-                "success" => false,
-                'error' => is_array($exception) ? $exception : $exception
+                'success' => false,
+                'error'   => is_array($exception) ? $exception : (string) $exception,
             ]
         ], $status);
     }
 
+    /**
+     * Return success message
+     */
     public function messageSuccess($message = "Success", $status = 200)
     {
         return response()->json([
             'meta' => [
-                "success" => true,
-                'message' => $message
+                'success' => true,
+                'message' => $message,
             ]
         ], $status);
     }
 
+    /**
+     * Return success response with empty data
+     */
     public function emptyDataSuccess($message = "Success", $status = 200)
     {
         return response()->json([
-            'data' => (object)[],
+            'data' => (object) [],
             'meta' => [
-                'success' => true,
-                'message' => $message,
-                'pagination' => (object)[],
+                'success'    => true,
+                'message'    => $message,
+                'pagination' => (object) [],
             ],
         ], $status);
     }
 
     /**
-     * Returns a 200 response.
-     *
-     * @param  array  $data
-     * @return \Illuminate\Http\Response
+     * Return generic response
      */
-    public function respond($data)
+    public function respond($data, $status = 200)
     {
-        return response()->json($data);
+        return response()->json($data, $status);
     }
 
     /**
-     * Paginate from array
-     *
-     * @param  array  $data
-     * @return \Illuminate\Http\Response
+     * Paginate from array or collection
      */
-    public function paginate($data, $per_page = 5, $options = null)
+    public function paginate($data, $perPage = 5, $options = [])
     {
-        //Get current page form url e.g. &page=6
+        // Get current page from query param
         $currentPage = LengthAwarePaginator::resolveCurrentPage();
 
-        //Create a new Laravel collection from the array data
-        $collection = new Collection($data);
+        // Convert to collection if not already
+        $collection = $data instanceof Collection ? $data : new Collection($data);
 
-        //Slice the collection to get the items to display in current page
-        $currentPageResults = $collection->slice(($currentPage - 1) * $per_page, $per_page)->values();
+        // Slice the collection to get items for the current page
+        $currentPageResults = $collection->slice(($currentPage - 1) * $perPage, $perPage)->values();
 
-        //Create our paginator and add it to the data array
-        $data['results'] = new LengthAwarePaginator($currentPageResults, count($collection), $per_page);
+        // Create paginator
+        $paginator = new LengthAwarePaginator(
+            $currentPageResults,
+            $collection->count(),
+            $perPage,
+            $currentPage,
+            $options
+        );
 
-
-        return $data['results']->setPath(url()->current() . '?' . http_build_query(['per_page' => $per_page]));
-    } 
+        return $paginator->setPath(url()->current())->appends(['per_page' => $perPage]);
+    }
 }

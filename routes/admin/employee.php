@@ -14,7 +14,7 @@ use App\Http\Controllers\Employees\Resign\ResignManagementController;
 |
 */
 
-Route::prefix('employment')->name('employment.')->group(function () {
+Route::middleware(['auth'])->prefix('employment')->name('employment.')->group(function () {
     Route::controller(EmployeeController::class)->prefix('employee')->name('employee.')->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('get-data', 'getData')->name('getdata');
@@ -46,3 +46,4 @@ Route::prefix('employment')->name('employment.')->group(function () {
         Route::delete('{id}', 'deleteResign')->name('delete');
     });
 });
+

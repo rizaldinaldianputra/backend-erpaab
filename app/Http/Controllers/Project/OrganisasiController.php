@@ -89,7 +89,7 @@ class OrganisasiController extends AdminBaseController
     public function getDataArea(Request $request)
     {
         try {
-            $project = DB::table('areas')->select('areas.*')->where('areas.branch_id',$request->branch_id)->whereNull('areas.deleted_at')->paginate(10);
+            $project = DB::table('area')->select('area.*')->where('area.branch_id',$request->branch_id)->whereNull('area.deleted_at')->paginate(10);
             //foreach project 
             foreach($project as $key => $value){
                 $pleton = DB::table('pletons')->select('pletons.*')->where('pletons.area_id',$value->id)->whereNull('pletons.deleted_at')->get();

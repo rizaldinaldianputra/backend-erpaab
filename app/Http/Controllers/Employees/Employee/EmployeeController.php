@@ -25,6 +25,8 @@ use App\Http\Requests\Employee\Employee\ValidateBasicInfoRequest;
 use App\Http\Resources\Employees\Employee\SubmitEmployeeResource;
 use App\Http\Requests\Employee\Employee\ValidateEmploymentDataRequest;
 use App\Models\EmployeeContractBiodata;
+use App\Models\Project;
+use Illuminate\Support\Facades\Log;
 
 class EmployeeController extends AdminBaseController
 {
@@ -53,39 +55,53 @@ class EmployeeController extends AdminBaseController
         $this->getPayrollGroupOptions = $getPayrollGroupOptions;
         $this->getDetailEmployeeMenu = $getDetailEmployeeMenu;
 
-        // Filter Branches
-        $branchOptions = [
-            'all' => 'All Branches'
-        ];
-        foreach ($this->getBranchOptions->handle() as $key => $value) {
-            $branchOptions[$key] = $value;
-        }
+        $this->middleware(function ($request, $next) {
+            $user = $request->user();
+            $isSuperadmin = $user && $user->hasRole('superadmin');
 
-        // Employee List
-        $employeeLists = [];
-        $chooses = Employee::with(['branch_detail', 'user_detail'])->get();
-        foreach ($chooses as $choose) {
-            $employeeLists[$choose->id] = $choose->user_detail->name . ' - ' . $choose->branch_detail->name;
-        }
+            // Filter Branches
+            $branchOptions = ['all' => 'All Branches'];
+            foreach ($this->getBranchOptions->handle() as $key => $value) {
+                $branchOptions[$key] = $value;
+            }
 
-        $this->title = "ERP ABB | Employee";
-        $this->path = "employees/employee/index";
-        $this->data = [
-            'designation_list' => $this->getDesignationOptions->handle(),
-            'role_list' => $this->getRoleOptions->handle(),
-            'employee_list' => $employeeLists,
-            'bpjsk_npp' => $this->getBpjskNppOptions->handle(),
-            'bpjstk_npp' => $this->getBpjstkNppOptions->handle(),
-            'bpjstk_components' => $this->getBpjstkComponentOptions->handle(),
-            'branch_list' => $this->getBranchOptions->handle(),
-            'employment_list' => $this->getEmploymentStatusOptions->handle(),
-            'ptkp_tax_list' => $this->getPtkpTaxListOptions->handle(),
-            'employment_data' => $this->getEmploymentStatusOptions->completeHandle(),
-            'payroll_group_list' => $this->getPayrollGroupOptions->handle(),
-            'employee_settings' => $this->employeeService->getEmployeeSettingRelated(),
-            'branches_filter' => $branchOptions
-        ];
+            // Employee List
+            $employeeLists = [];
+            $chooses = \App\Models\Employee::with(['branch_detail', 'user_detail'])->get();
+            foreach ($chooses as $choose) {
+                $employeeLists[$choose->id] = $choose->user_detail->name . ' - ' . $choose->branch_detail->name;
+            }
+
+            // Assign data ke properti class
+            $this->title = 'ERP ABB | Employee';
+            $this->path = 'employees/employee/index';
+            $this->data = [
+                'designation_list' => $this->getDesignationOptions->handle(),
+                'role_list' => $this->getRoleOptions->handle($isSuperadmin),
+                'projects' => \App\Models\Project::select('id', 'name')->get()->map(fn ($p) => [
+                    'label' => $p->name,
+                    'value' => $p->id,
+                ]),
+                'employee_list' => $employeeLists,
+                'bpjsk_npp' => $this->getBpjskNppOptions->handle(),
+                'bpjstk_npp' => $this->getBpjstkNppOptions->handle(),
+                'bpjstk_components' => $this->getBpjstkComponentOptions->handle(),
+                'branch_list' => $this->getBranchOptions->handle(),
+                'employment_list' => $this->getEmploymentStatusOptions->handle(),
+                'ptkp_tax_list' => $this->getPtkpTaxListOptions->handle(),
+                'employment_data' => $this->getEmploymentStatusOptions->completeHandle(),
+                'payroll_group_list' => $this->getPayrollGroupOptions->handle(),
+                'employee_settings' => $this->employeeService->getEmployeeSettingRelated(),
+                'branches_filter' => $branchOptions,
+            ];
+
+            return $next($request);
+        });
     }
+
+
+
+
 
     public function show($id)
     {
@@ -100,8 +116,8 @@ class EmployeeController extends AdminBaseController
         }
 
         return Inertia::render($this->source . 'employees/employee/detail/index', [
-            "title" => 'ERP ABB | Employee',
-            "additional" => [
+            'title' => 'ERP ABB | Employee',
+            'additional' => [
                 'menu' => $this->getDetailEmployeeMenu->handle($id),
                 'employee' => $employee,
                 'employee_picture' => $employee->image ? $getFile->handle($employee->image)->full_path : asset('img/beetlehr-logo.svg'),
@@ -118,8 +134,8 @@ class EmployeeController extends AdminBaseController
                 'ptkp_tax_list' => $this->getPtkpTaxListOptions->handle(),
                 'employment_data' => $this->getEmploymentStatusOptions->completeHandle(),
                 'payroll_group_list' => $this->getPayrollGroupOptions->handle(),
-                'employee_settings' => $this->employeeService->getEmployeeSettingRelated()
-            ]
+                'employee_settings' => $this->employeeService->getEmployeeSettingRelated(),
+            ],
         ]);
     }
 
@@ -223,17 +239,16 @@ class EmployeeController extends AdminBaseController
         $employee = $this->employeeService->getDetailEmployee($id);
 
         return Inertia::render($this->source . 'employees/employee/detail/biodata', [
-            "title" => 'ERP ABB | Employee',
-            "additional" => [
+            'title' => 'ERP ABB | Employee',
+            'additional' => [
                 'menu' => $this->getDetailEmployeeMenu->handle($id),
-                'employee' => $employee
-            ]
+                'employee' => $employee,
+            ],
         ]);
     }
 
     public function biodataUpdate(Request $request, $id)
     {
-
         $request->validate([
             'badge_npn' => 'required',
             'badge_abb' => 'required',
@@ -245,25 +260,25 @@ class EmployeeController extends AdminBaseController
             'nik' => 'required',
             'agama' => 'required',
             'komplek' => 'required',
-            'rt'  => 'required',
-            'rw'  => 'required',
-            'kelurahan'  => 'required',
-            'kecamatan'  => 'required',
-            'kabupaten'  => 'required',
-            'provinsi'  => 'required',
-            'sim'  => 'required',
-            'status_pajak'  => 'required',
-            'no_kk'  => 'required',
-            'pendidikan_formal'  => 'required',
-            'gada'  => 'required',
-            'no_sertifikat'  => 'required',
-            'penyelenggara'  => 'required',
-            'dikeluarkan_oleh'  => 'required',
+            'rt' => 'required',
+            'rw' => 'required',
+            'kelurahan' => 'required',
+            'kecamatan' => 'required',
+            'kabupaten' => 'required',
+            'provinsi' => 'required',
+            'sim' => 'required',
+            'status_pajak' => 'required',
+            'no_kk' => 'required',
+            'pendidikan_formal' => 'required',
+            'gada' => 'required',
+            'no_sertifikat' => 'required',
+            'penyelenggara' => 'required',
+            'dikeluarkan_oleh' => 'required',
             'no_kta' => 'required',
             'no_reg_kta' => 'required',
             'masa_berlaku' => 'required',
             'status_kta' => 'required',
-            'gol_darah' => 'required'
+            'gol_darah' => 'required',
         ]);
 
         try {
@@ -271,9 +286,9 @@ class EmployeeController extends AdminBaseController
 
             $employeeContractBiodata = EmployeeContractBiodata::where('employee_id', $id)->first();
 
-            if($employeeContractBiodata){
+            if ($employeeContractBiodata) {
                 $employeeContractBiodata->update($request->all());
-            }else{
+            } else {
                 $request['employee_id'] = $id;
                 EmployeeContractBiodata::create($request->all());
             }
@@ -285,6 +300,5 @@ class EmployeeController extends AdminBaseController
             DB::rollBack();
             return $this->exceptionError($e->getMessage());
         }
-
     }
 }

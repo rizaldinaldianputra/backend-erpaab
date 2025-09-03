@@ -23,6 +23,7 @@ use Carbon\CarbonPeriod;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 /*
 |--------------------------------------------------------------------------
@@ -43,6 +44,14 @@ Route::get('/', function () {
 
 Route::get('/test', function () {
     return Excel::download(new PayrollSlipExport('34'), 'test.xlsx');
+});
+
+Route::get('/generate-password', function (Request $request) {
+    $password = $request->query('password', 'password123'); // Default password jika tidak diberikan
+    return response()->json([
+        'password' => $password,
+        'hashed' => Hash::make($password)
+    ]);
 });
 
 Route::get('/test2', function () {
@@ -133,7 +142,7 @@ Route::post('/test6', function (Request $request) {
 
     //         if($item[1][1] != 'YYYY-MM-DD' && $item[2][1] != 'SELECT SHIFT' && $item[$i][1] == 'Y'){
     //             $period = CarbonPeriod::create(
-    //                 Carbon::createFromDate(1900, 1, 1)->addDays(intval($item[1][1]) - 2)->toISOString(), 
+    //                 Carbon::createFromDate(1900, 1, 1)->addDays(intval($item[1][1]) - 2)->toISOString(),
     //                 Carbon::createFromDate(1900, 1, 1)->addDays(intval($item[1][3]) - 2)->toISOString()
     //             );
 
@@ -165,7 +174,7 @@ Route::post('/test6', function (Request $request) {
             if ($key > 0) {
                 $shift_id = $item == 'SELECT SHIFT' ? null : $item;
                 $shift_date = Carbon::createFromFormat('d/m/Y', $data[0][2][$key])->format('Y-m-d');
-                
+
                 if ($shift_id != null) {
                     $schedule = Schedule::where('user_id', $employee_id)->where('date', $shift_date)->first();
                     $input = [
@@ -245,5 +254,6 @@ Route::prefix('admin')->group(function () {
         require __DIR__ . '/admin/noticeboard.php';
         require __DIR__ . '/admin/approval.php';
         require __DIR__ . '/admin/project.php';
+        require __DIR__ . '/admin/branch.php';
     });
 });

@@ -722,7 +722,7 @@ function computeAutoPlacement(placement, refRect, popper, reference, boundariesE
     }
   };
 
-  var sortedAreas = Object.keys(rects).map(function (key) {
+  var sortedarea = Object.keys(rects).map(function (key) {
     return _extends({
       key: key
     }, rects[key], {
@@ -732,13 +732,13 @@ function computeAutoPlacement(placement, refRect, popper, reference, boundariesE
     return b.area - a.area;
   });
 
-  var filteredAreas = sortedAreas.filter(function (_ref2) {
+  var filteredarea = sortedarea.filter(function (_ref2) {
     var width = _ref2.width,
         height = _ref2.height;
     return width >= popper.clientWidth && height >= popper.clientHeight;
   });
 
-  var computedPlacement = filteredAreas.length > 0 ? filteredAreas[0].key : sortedAreas[0].key;
+  var computedPlacement = filteredarea.length > 0 ? filteredarea[0].key : sortedarea[0].key;
 
   var variation = placement.split('-')[1];
 

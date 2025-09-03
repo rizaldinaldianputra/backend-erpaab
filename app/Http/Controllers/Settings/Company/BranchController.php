@@ -61,4 +61,37 @@ class BranchController extends AdminBaseController
             return $this->exceptionError($e->getMessage());
         }
     }
+
+    public function createProject(CreateBranchRequest $request)
+    {
+        try {
+            $data = $this->branchService->storeProject($request);
+            $result = new SubmitBranchResource($data, 'Success Create Branch');
+            return $this->respond($result);
+        } catch (\Exception $e) {
+            return $this->exceptionError($e->getMessage());
+        }
+    }
+
+    public function updateProject($id, UpdateBranchRequest $request)
+    {
+        try {
+            $data = $this->branchService->updateProject($id, $request);
+            $result = new SubmitBranchResource($data, 'Success Update Branch');
+            return $this->respond($result);
+        } catch (\Exception $e) {
+            return $this->exceptionError($e->getMessage());
+        }
+    }
+
+    public function deleteProject($id)
+    {
+        try {
+            $data = $this->branchService->deleteProject($id);
+            $result = new SubmitBranchResource($data, 'Success Delete Branch');
+            return $this->respond($result);
+        } catch (\Exception $e) {
+            return $this->exceptionError($e->getMessage());
+        }
+    }
 }

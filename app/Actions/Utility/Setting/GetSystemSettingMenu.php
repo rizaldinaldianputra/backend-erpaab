@@ -32,6 +32,12 @@ class GetSystemSettingMenu
                 'icon' =>  'VRole',
                 'can' => 'view_systems_role_management'
             ],
+            [
+                'text' => 'Project Management',
+                'url' => route('settings.systems.project.index'),
+                'icon' =>  'VPos',
+                'can' => 'view_systems_project_management'
+            ],
         ];
 
         $builderSidebar = new Builder([

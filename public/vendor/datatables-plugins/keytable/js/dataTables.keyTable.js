@@ -556,7 +556,7 @@ $.extend( KeyTable.prototype, {
 		if ( orig ) {
 			orig.stopPropagation();
 
-			// Return key should do nothing - for textareas it would empty the
+			// Return key should do nothing - for textarea it would empty the
 			// contents
 			if ( key === 13 ) {
 				orig.preventDefault();

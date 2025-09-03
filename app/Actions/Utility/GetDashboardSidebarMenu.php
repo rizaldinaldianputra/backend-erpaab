@@ -166,6 +166,12 @@ class GetDashboardSidebarMenu
                 'icon' => 'VProject',
                 'can'  => 'view_project_project'
             ],
+            [
+                'text' => 'Branch',
+                'url'  => route('branch.index'),
+                'icon' => 'VPos',
+                'can'  => 'view_branch_branch'
+            ],
         ];
     }
 }

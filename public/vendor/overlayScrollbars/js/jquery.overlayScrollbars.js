@@ -1196,7 +1196,7 @@
                 var _oldClassName;
                 var _textareaAutoWrappingCache;
                 var _textareaInfoCache;
-                var _textareaSizeCache;
+                var _textareaizeCache;
                 var _textareaDynHeightCache;
                 var _textareaDynWidthCache;
                 var _bodyMinSizeCache;
@@ -2474,13 +2474,13 @@
                     _viewportSize = getViewportSize();
 
                     //update Textarea
-                    var textareaSize = _isTextarea ? textareaUpdate() : false;
-                    var textareaSizeChanged = _isTextarea && checkCacheAutoForce(textareaSize, _textareaSizeCache);
-                    var textareaDynOrigSize = _isTextarea && textareaSize ? {
-                        w: textareaDynWidth ? textareaSize._dynamicWidth : textareaSize._originalWidth,
-                        h: textareaDynHeight ? textareaSize._dynamicHeight : textareaSize._originalHeight
+                    var textareaize = _isTextarea ? textareaUpdate() : false;
+                    var textareaizeChanged = _isTextarea && checkCacheAutoForce(textareaize, _textareaizeCache);
+                    var textareaDynOrigSize = _isTextarea && textareaize ? {
+                        w: textareaDynWidth ? textareaize._dynamicWidth : textareaize._originalWidth,
+                        h: textareaDynHeight ? textareaize._dynamicHeight : textareaize._originalHeight
                     } : {};
-                    _textareaSizeCache = textareaSize;
+                    _textareaizeCache = textareaize;
 
                     //fix height auto / width auto in cooperation with current padding & boxSizing behavior:
                     if (heightAuto && (heightAutoChanged || paddingAbsoluteChanged || boxSizingChanged || padding.c || border.c)) {
@@ -2524,7 +2524,7 @@
                     contentGlueElementCSS = {};
 
                     //if [content(host) client / scroll size, or target element direction, or content(host) max-sizes] changed, or force is true
-                    if (hostSizeChanged || contentSizeChanged || textareaSizeChanged || cssDirectionChanged || boxSizingChanged || paddingAbsoluteChanged || widthAutoChanged || widthAuto || heightAutoChanged || heightAuto || ignoreOverlayScrollbarHidingChanged || overflowBehaviorChanged || clipAlwaysChanged || resizeChanged || scrollbarsVisibilityChanged || scrollbarsAutoHideChanged || scrollbarsDragScrollingChanged || scrollbarsClickScrollingChanged || textareaDynWidthChanged || textareaDynHeightChanged || textareaAutoWrappingChanged) {
+                    if (hostSizeChanged || contentSizeChanged || textareaizeChanged || cssDirectionChanged || boxSizingChanged || paddingAbsoluteChanged || widthAutoChanged || widthAuto || heightAutoChanged || heightAuto || ignoreOverlayScrollbarHidingChanged || overflowBehaviorChanged || clipAlwaysChanged || resizeChanged || scrollbarsVisibilityChanged || scrollbarsAutoHideChanged || scrollbarsDragScrollingChanged || scrollbarsClickScrollingChanged || textareaDynWidthChanged || textareaDynHeightChanged || textareaAutoWrappingChanged) {
                         var strOverflow = 'overflow';
                         var strOverflowX = strOverflow + '-x';
                         var strOverflowY = strOverflow + '-y';
@@ -2888,12 +2888,12 @@
                                 var cursorPos = textareaInfo._cursorPosition;
                                 var cursorMax = textareaInfo._cursorMax;
                                 var cursorIsLastPosition = (cursorPos >= cursorMax && _textareaHasFocus);
-                                var textareaScrollAmount = {
+                                var textareacrollAmount = {
                                     x: (!textareaAutoWrapping && (cursorCol === lastCol && cursorRow === widestRow)) ? _overflowAmountCache.x : -1,
                                     y: (textareaAutoWrapping ? cursorIsLastPosition || textareaRowsChanged && (previousOverflowAmount ? (currScroll.y === previousOverflowAmount.y) : false) : (cursorIsLastPosition || textareaRowsChanged) && cursorRow === lastRow) ? _overflowAmountCache.y : -1
                                 };
-                                currScroll.x = textareaScrollAmount.x > -1 ? (_isRTL && _normalizeRTLCache && _rtlScrollBehavior.i ? 0 : textareaScrollAmount.x) : currScroll.x; //if inverted, scroll to 0 -> normalized this means to max scroll offset.
-                                currScroll.y = textareaScrollAmount.y > -1 ? textareaScrollAmount.y : currScroll.y;
+                                currScroll.x = textareacrollAmount.x > -1 ? (_isRTL && _normalizeRTLCache && _rtlScrollBehavior.i ? 0 : textareacrollAmount.x) : currScroll.x; //if inverted, scroll to 0 -> normalized this means to max scroll offset.
+                                currScroll.y = textareacrollAmount.y > -1 ? textareacrollAmount.y : currScroll.y;
                             }
                             _textareaInfoCache = textareaInfo;
                         }

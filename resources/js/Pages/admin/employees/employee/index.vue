@@ -52,7 +52,7 @@ const pagination = ref({
     current_page: 1,
     per_page: '',
     total: 0,
-    total_pages: 1
+    last_page: 1
 })
 const alertData = reactive({
     headerLabel: '',
@@ -85,6 +85,7 @@ const getData = debounce(async (page) => {
     }).then((res) => {
         query.value = res.data.data
         pagination.value = res.data.meta.pagination
+
     }).catch((res) => {
         notify({
             type: "error",

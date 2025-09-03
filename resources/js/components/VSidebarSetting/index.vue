@@ -17,6 +17,7 @@ import VGear from "@/components/src/icons/VGear.vue";
 import VRole from "@/components/src/icons/VRole.vue";
 import VCalendar from "@/components/src/icons/VCalendar.vue";
 import VAttendance from "@/components/src/icons/VAttendance.vue";
+import VPos from "@/components/src/icons/VPos.vue";
 import VAttendanceLog from "@/components/src/icons/VAttendanceLog.vue";
 import VDetailInformation from "@/components/src/icons/VDetailInformation.vue";
 import { array } from "vue-types";
@@ -41,7 +42,8 @@ const icons = {
     VRole,
     VAttendance,
     VDetailInformation,
-    VAttendanceLog
+    VAttendanceLog,
+    VPos
 }
 
 const props = defineProps({

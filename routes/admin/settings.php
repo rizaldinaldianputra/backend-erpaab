@@ -35,6 +35,7 @@ use App\Http\Controllers\Settings\Payroll\PayrollEmployeeComponentController;
 use App\Http\Controllers\Settings\Payroll\PayrollBranchComponentController;
 use App\Http\Controllers\Settings\Attendance\HolidayController as AttendanceHolidayController;
 use App\Http\Controllers\Settings\Payroll\PayrollGroupController;
+use App\Http\Controllers\Settings\System\ProjectController;
 
 /*
 |--------------------------------------------------------------------------
@@ -112,6 +113,9 @@ Route::prefix('settings')->name('settings.')->group(function () {
                 Route::post('create-branch', 'createBranch')->name('create');
                 Route::put('{id}/update-branch', 'updateBranch')->name('update');
                 Route::delete('{id}/delete-branch', 'deleteBranch')->name('delete');
+                Route::post('create-project', 'createProject')->name('createproject');
+                Route::put('{id}/update-project', 'updateProject')->name('updateproject');
+                Route::delete('{id}/delete-project', 'deleteProject')->name('deleteproject');
             });
         });
 
@@ -325,6 +329,17 @@ Route::prefix('settings')->name('settings.')->group(function () {
                 Route::post('add-role', 'storeNewRole')->name('storerole');
                 Route::put('{id}/update-role', 'updateRole')->name('updateRole');
                 Route::delete('{id}/delete-role', 'deleteRole')->name('deleterole');
+            });
+        });
+
+        Route::prefix('project')->name('project.')->group(function () {
+            Route::get('/', 'projectSettingIndex')->name('index');
+            Route::controller(ProjectController::class)->group(function () {
+                Route::get('get-data', 'getProjectList')->name('getdata');
+                Route::get('{id}/edit-project', 'editProjectPage')->name('editpage');
+                Route::post('add-project', 'storeNewProject')->name('storeproject');
+                Route::put('{id}/update-project', 'updateProject')->name('updateProject');
+                Route::delete('{id}/delete-project', 'deleteProject')->name('deleteproject');
             });
         });
     });

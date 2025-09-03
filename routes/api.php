@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\File\FileController;
 use App\Http\Controllers\Api\V1\Auth\AuthenticationController;
 use App\Http\Controllers\Api\V1\Auth\ForgotPasswordController;
 use App\Http\Controllers\Api\V1\Server\ServerController;
+use App\Http\Controllers\Employees\Employee\EmployeeController;
 
 /*
 |--------------------------------------------------------------------------
@@ -19,21 +20,24 @@ use App\Http\Controllers\Api\V1\Server\ServerController;
 */
 
 Route::group(['prefix' => 'v1/employee'], function () {
-     Route::prefix('authentication')->group(function () {  
+
+     Route::prefix('authentication')->group(function () {
         Route::controller(ForgotPasswordController::class)->group(function () {
-            Route::post('/password/email', 'sendResetLinkEmail'); 
+            Route::post('/password/email', 'sendResetLinkEmail');
         });
         Route::post('/password/reset', 'ResetPasswordController@reset')->name('api.reset.password');
 
         Route::controller(AuthenticationController::class)->group(function () {
             Route::post('login', 'login');
-            
+
             Route::middleware(['JwtMiddleware', 'ContractChecker', 'UserDevice'])->group(function () {
                 Route::get('logout', 'logout');
                 Route::post('refresh', 'refresh');
             });
         });
-    });  
+    });
+    require __DIR__ . '/api/v1/penempatan.php';
+    require __DIR__ . '/api/v1/area.php';
 
     Route::middleware(['JwtMiddleware', 'ContractChecker', 'UserDevice'])->group(function () {
         Route::controller(AuthenticationController::class)->group(function () {
@@ -46,16 +50,20 @@ Route::group(['prefix' => 'v1/employee'], function () {
             Route::post('offline/files', 'uploadMultipleFile');
         });
 
+
         require __DIR__ . '/api/v1/attendance.php';
         require __DIR__ . '/api/v1/noticeboard.php';
         require __DIR__ . '/api/v1/payroll.php';
         require __DIR__ . '/api/v1/employee.php';
         require __DIR__ . '/api/v1/leave.php';
         require __DIR__ . '/api/v1/approval.php';
+        require __DIR__ . '/api/v1/task.php';
+
+
     });
 });
 
-// Server 
+// Server
 Route::controller(ServerController::class)->group(function () {
     Route::get('v1/server/status', 'getStatus');
 });

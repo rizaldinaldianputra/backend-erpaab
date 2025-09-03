@@ -32,13 +32,13 @@ class AttendanceService
     {
         // Get setting related to attendance
         $settings = Setting::whereIn('key', ['tolerance_clock_out', 'tolerance_clock_in'])->get(['key', 'value'])->keyBy('key')
-        ->transform(function ($setting) {
-            return $setting->value;
-        })->toArray();
+            ->transform(function ($setting) {
+                return $setting->value;
+            })->toArray();
 
         $this->settings = $settings;
     }
-    
+
     public function getAttendanceLogData($request)
     {
         $today = Carbon::now();
@@ -46,12 +46,12 @@ class AttendanceService
         $year = $request->year ?: $today->format('Y');
         $filter_status = $request->status;
 
-        // Generate date 
+        // Generate date
         $start_of_date = Carbon::createFromDate($year, $month, 1);
         $days_in_month = $start_of_date->daysInMonth;
         $end_of_date = $month === $today->format('m') ? $today : Carbon::createFromDate($year, $month, $days_in_month);
         $date_periods = CarbonPeriod::create($start_of_date->format('Y-m-d'), $end_of_date->format('Y-m-d'));
-        $date_periods = collect($date_periods)->map(function($q) {
+        $date_periods = collect($date_periods)->map(function ($q) {
             return $q->format('Y-m-d');
         });
 
@@ -77,7 +77,7 @@ class AttendanceService
             $status = $checkStatusAttendance->handle($attendance, $schedule, $leavePeriod, $value);
             $timezone = $employee->branch_detail->timezone;
 
-            if(isset($attendance)) {
+            if (isset($attendance)) {
                 $data = [
                     'date' => Localization::convertTimeToUserBranch($attendance->date_clock, $timezone)->format('Y-m-d'),
                     'date_gmt' => Localization::convertTimeToUTC($attendance->date_clock)->format('Y-m-d'),
@@ -90,7 +90,7 @@ class AttendanceService
                     'status' => $status,
                     'is_force_clock_out' => $attendance->is_force_clock_out
                 ];
-            }else{
+            } else {
                 $data = [
                     'date' => Localization::convertTimeToUserBranch($value, $timezone)->format('Y-m-d'),
                     'date_gmt' => Localization::convertTimeToUTC($value)->format('Y-m-d'),
@@ -168,11 +168,11 @@ class AttendanceService
         $sort_by = $request->sort_by ? $request->sort_by : 'created_at';
         $order_by = $request->order_by ? $request->order_by : 'asc';
 
-        if($status['message_type']) {
+        if ($status['message_type']) {
             $query = AttendanceOffline::query();
-            
+
             return $query->where('date_clock', $date)->where('user_id', $employee->user_id)->where('status', '!=', 'cancelled')->orderBy($sort_by, $order_by)->paginate($per_page);
-        }else {
+        } else {
             $query = Attendance::query();
 
             return $query->where('date_clock', $date)->where('user_id', $employee->user_id)->orderBy($sort_by, $order_by)->paginate($per_page);
@@ -294,6 +294,21 @@ class AttendanceService
         $input['clock'] = $input_date->format('H:i:s');
         $yesterday = Carbon::parse($input_date)->subDays(1)->format('Y-m-d');
 
+        // Cek POS Terdekat
+        $nearestPosData = Localization::getNearestPos($request->latitude, $request->longitude, $branch->id);
+        $nearestPos = $nearestPosData['pos'];
+        $distanceToPos = $nearestPosData['distance'];
+
+        // Inside atau Outside Radius
+        if ($nearestPos) {
+            $is_inside_radius = true;
+            $detectedPos = $nearestPos->name;
+        } else {
+            $is_inside_radius = false;
+            $detectedPos = "Outside Radius";
+        }
+
+
         // Query Check
         $schedule = Schedule::where('user_id', $user_id)->where('date', $input_date->format('Y-m-d'))->first();
         $yesterday_schedule = Schedule::where('user_id', $user_id)->where('date', $yesterday)->where('is_leave', 0)->first();
@@ -301,7 +316,6 @@ class AttendanceService
         $today_attendance = Attendance::where('date_clock', $input_date->format('Y-m-d'))->where('user_id', $user_id)->first();
         $yesterday_attendance_offline = AttendanceOffline::where('date_clock', $yesterday)->where('user_id', $user_id)->where('status', '!=', 'cancelled')->first();
         $today_attendance_offline = AttendanceOffline::where('date_clock', $input_date->format('Y-m-d'))->where('user_id', $user_id)->where('status', '!=', 'cancelled')->first();
-        $is_inside_radius = Localization::checkIsInsideRadius($request->latitude, $request->longitude, $branch->latitude, $branch->longitude, $branch->radius);
 
         if (isset($yesterday_schedule)) {
             $yesterday_shift_time_end = Carbon::parse($yesterday_schedule->shift_detail->end_time);
@@ -311,11 +325,11 @@ class AttendanceService
         // Validate Attendance
         $check_attendance_status = new CheckAttendanceClockedToday();
         $status = $check_attendance_status->handle($request);
-        if(!$status['accepted']) {
-            throw new \Exception($status['messageValidation'], $status['status']); 
+        if (!$status['accepted']) {
+            throw new \Exception($status['messageValidation'], $status['status']);
         }
 
-        // List All Type Attendance 
+        // List All Type Attendance
         $yesterday_clockout_without_schedule = !isset($yesterday_schedule) && (isset($yesterday_attendance_offline) ? $yesterday_attendance_offline->clock_out === null : false);
         $today_clockin_without_schedule = !isset($schedule) && !isset($today_attendance_offline);
         $today_clockout_without_schedule = !isset($schedule) && (isset($today_attendance_offline) ? $today_attendance_offline->clock_out === null : false);
@@ -324,7 +338,7 @@ class AttendanceService
         $today_clockin = isset($schedule) && !isset($today_attendance);
         $today_clockout = isset($schedule) && isset($today_attendance) ? $today_attendance->clock_out === null : false;
 
-        if($yesterday_clockout_without_schedule) {
+        if ($yesterday_clockout_without_schedule) {
             $type = 'clockout';
             $result_attendance = $submit_attendance->clockoutWithoutSchedule($yesterday_attendance_offline, $input, $input_date, $user_id, true);
         } elseif ($today_clockin_without_schedule) {
@@ -378,9 +392,12 @@ class AttendanceService
             'tracker_configuration' => [
                 'is_enabled' => false,
                 'tracker_endpoint' => '-'
-            ]
+            ],
+            'detected_pos' => $detectedPos,
+            'is_inside_radius' => $is_inside_radius
         ];
     }
+
 
     public function syncAttendanceOffline($request)
     {
@@ -388,7 +405,7 @@ class AttendanceService
         $submit_attendance = new SubmitAttendance();
         $user_id = $employee->user_id;
         $branch = $employee->branch_detail;
-        
+
         foreach ($request->all() as $value) {
             // Required Init Data
             $input = collect($value)->only(['clock', 'type', 'notes', 'latitude', 'longitude', 'image_id', 'date', 'status', 'files']);
@@ -414,7 +431,7 @@ class AttendanceService
                 $yesterday_clock_out_tolerance = Carbon::parse($yesterday_shift_time_end)->addMinutes($this->settings['tolerance_clock_out'])->format('H:i');
             }
 
-            // List All Type Attendance 
+            // List All Type Attendance
             $yesterday_clockout_without_schedule = !isset($yesterday_schedule) && (isset($yesterday_attendance_offline) ? $yesterday_attendance_offline->clock_out === null : false) && ($input['type'] === 'clockout' || $input['type'] === 'out');
             $today_clockin_without_schedule = !isset($schedule) && !isset($today_attendance_offline) && ($input['type'] === 'clockin' || $input['type'] === 'in');
             $today_clockout_without_schedule = !isset($schedule) && (isset($today_attendance_offline) ? $today_attendance_offline->clock_out === null : false) && ($input['type'] === 'clockout' || $input['type'] === 'out');
@@ -450,7 +467,7 @@ class AttendanceService
 
         $offlineAttendance = AttendanceOffline::whereBetween('date_clock', [$yesterday, $date])->where('user_id', $user_id)->where('status', 'waiting')->latest()->first();
 
-        if(!$offlineAttendance) {
+        if (!$offlineAttendance) {
             throw new \Exception('Doesnt have any offline attendance today', 400);
         }
 

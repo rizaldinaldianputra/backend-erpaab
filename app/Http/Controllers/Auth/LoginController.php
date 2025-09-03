@@ -33,7 +33,7 @@ class LoginController extends Controller
     {
         $this->middleware('guest')->except('logout');
     }
-        
+
     /**
      * showLoginForm
      *
@@ -42,7 +42,7 @@ class LoginController extends Controller
     public function showLoginForm()
     {
         return Inertia::render('admin/auth/login', [
-            "title" => 'ERP ABB | Login'
+            "title" => 'ERP APP ABB | Login'
         ]);
     }
 

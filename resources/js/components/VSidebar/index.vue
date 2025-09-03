@@ -6,6 +6,7 @@ import VHamburgerFull from "@/components/src/icons/VHamburgerFull.vue";
 import VDashboard from "@/components/src/icons/VDashboard.vue";
 import VPlane from "@/components/src/icons/VPlane.vue";
 import VProject from "@/components/src/icons/VProject.vue";
+import VPos from "@/components/src/icons/VPos.vue";
 import VPayroll from "@/components/src/icons/VPayroll.vue";
 import VEmployee from "@/components/src/icons/VEmployee.vue";
 import VSetting from "@/components/src/icons/VSetting.vue";
@@ -19,6 +20,7 @@ import { usePage } from "@inertiajs/inertia-vue3";
 const icons = {
     VDashboard,
     VProject,
+    VPos,
     VSetting,
     VAttendanceSolid,
     VEmployee,

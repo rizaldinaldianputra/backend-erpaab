@@ -37,11 +37,11 @@ const props = defineProps({
 
 <template>
     <Head :title="title"></Head>
-    <div class="min-h-screen h-full flex flex-col after:flex-1">
+    <div class="flex flex-col h-full min-h-screen after:flex-1">
         <div class="flex-1" />
-        <div class="max-w-sm px-4 py-8 w-full">
-            <h1 class="text-3xl text-slate-800 font-bold mb-6">
-                Log in to start your Session
+        <div class="w-full max-w-sm px-4 py-8">
+            <h1 class="mb-6 text-3xl font-bold text-slate-800">
+                Log in to start your Panel
             </h1>
             <form>
                 <div class="space-y-4">
@@ -68,7 +68,7 @@ const props = defineProps({
                     <div class="mr-1">
                         <label class="flex items-center">
                             <input type="checkbox" class="form-checkbox" />
-                            <span class="text-sm text-slate-600 ml-2">Remember me</span>
+                            <span class="ml-2 text-sm text-slate-600">Remember me</span>
                         </label>
                     </div>
                     <VButton :is-loading="isLoading" @click="login" label="Log In" />
@@ -76,7 +76,7 @@ const props = defineProps({
             </form>
             <div class="pt-5 mt-6 border-t border-slate-200">
                 <div class="text-sm">
-                    <Link class="font-medium text-primary hover:text-primary-hover underline" :href="route('showlinkrequestform')">Forgot Password?</Link>
+                    <Link class="font-medium underline text-primary hover:text-primary-hover" :href="route('showlinkrequestform')">Forgot Password?</Link>
                 </div>
             </div>
         </div>

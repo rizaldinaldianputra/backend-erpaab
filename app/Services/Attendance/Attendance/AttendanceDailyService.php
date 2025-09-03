@@ -16,6 +16,7 @@ use App\Actions\Utility\Attendance\CalculateAttendanceStatus;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class AttendanceDailyService
 {
@@ -103,6 +104,9 @@ class AttendanceDailyService
         return $attendanceHeader;
     }
 
+//     dd($attendance);
+// dd($data['schedules']);
+// dd($attendance->clock_in, $attendance->clock_out);
     public function getAttendanceList($request)
     {
         $filter_date = $request->filter_date ?: Carbon::now();
@@ -120,13 +124,17 @@ class AttendanceDailyService
         for ($i = 1; $i <= $daysInMonth; $i++) {
             $listDate[$i] = Carbon::createFromFormat('Y-m-d', $year . '-' . $month . '-' . $i)->format('Y-m-d');
         }
-
         // Query requirement data
         // $employees = Employee::where('branch_id', $filter_branch)->get();
         $employees = Employee::where('branch_id', $filter_branch)->paginate(10);
+
         $attendances = Attendance::with(['user_detail'])->whereMonth('date_clock', $month)->whereYear('date_clock', $year)->whereIn('user_id', $employees->pluck('user_id'))->get();
+        Log::info('Schedules Manual:', $attendances->toArray());
         $schedules =  Schedule::with(['shift_detail'])->whereMonth('date', $month)->whereYear('date', $year)->whereIn('user_id', $employees->pluck('user_id'))->get();
+        Log::info('Schedules Manual:', $schedules->toArray());
         $lembur = DB::table('lembur')->whereYear('lembur', $current_year)->whereMonth('lembur', $current_month)->whereDay('lembur', $current_day)->whereIn('id_employee', $employees->pluck('user_id'))->get();
+        Log::info('Schedules Manual:', $lembur->toArray());
+
         $leaves = Leave::where(function ($query) use ($month) {
             $query->whereMonth('start_date', $month)->orWhereMonth('end_date', $month);
         })->where(function ($query) use ($year) {

@@ -34,4 +34,8 @@ class Branch extends Model
     public function shifts(){
         return $this->hasMany(Shift::class);
     }
+      public function area()
+    {
+        return $this->hasMany(Area::class, 'id_branch');
+    }
 }

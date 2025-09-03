@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Settings\Employee;
 use App\Actions\Options\GetBranchOptions;
 use App\Actions\Utility\Setting\GetSettingEmployeeMenu;
 use App\Http\Controllers\AdminBaseController;
+use App\Models\Employee;
 use App\Services\Settings\Employee\GeneralEmployeeService;
 use Inertia\Inertia;
 
@@ -20,7 +21,22 @@ class EmployeeController extends AdminBaseController
         $this->getBranch = $getBranchOptions;
         $this->generalEmployeeService = $generalEmployeeService;
     }
+ public function getUserBranchArea($user_id)
+    {
+        $employee = Employee::with(['branch', 'area'])
+            ->where('user_id', $user_id)
+            ->first();
 
+        if (!$employee) {
+            return response()->json(['message' => 'User tidak ditemukan'], 404);
+        }
+
+        return response()->json([
+            'user_id' => $employee->user_id,
+            'branch'  => $employee->branch,
+            'area'    => $employee->area,
+        ]);
+    }
     public function generalSettingIndex()
     {
         return Inertia::render($this->source . 'settings/employee/general/Index', [

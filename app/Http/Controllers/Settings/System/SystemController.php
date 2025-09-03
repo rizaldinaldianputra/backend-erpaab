@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminBaseController;
 use App\Http\Resources\Settings\Systems\GetGeneralSystemResource;
 use App\Services\Settings\Systems\AuthenticationService;
 use App\Services\Settings\Systems\GeneralSystemService;
+use App\Services\Settings\Systems\ProjectService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -15,10 +16,12 @@ class SystemController extends AdminBaseController
 {
     public function __construct(
         GetSystemSettingMenu $getSystemSettingMenu,
-        AuthenticationService $authenticationService
+        AuthenticationService $authenticationService,
+        ProjectService $projectService
     ) {
         $this->getSystemSettingMenu = $getSystemSettingMenu;
         $this->authenticationService = $authenticationService;
+        $this->projectService = $projectService;
     }
 
     // public function SystemSettingIndex()
@@ -43,6 +46,16 @@ class SystemController extends AdminBaseController
         ]);
     }
 
+    public function projectSettingIndex()
+    {
+        return Inertia::render($this->source . 'settings/systems/project/Index', [
+            "title" => 'ERP ABB | Project Management',
+            "additional" => [
+                'menu' => $this->getSystemSettingMenu->handle(),
+                'data' => $this->projectService->getData()
+            ]
+        ]);
+    }
     public function roleSettingIndex()
     {
         return Inertia::render($this->source . 'settings/systems/role/Index', [

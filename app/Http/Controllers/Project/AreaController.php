@@ -14,7 +14,7 @@ class AreaController extends AdminBaseController
 {
     public function __construct(Request $request
     ) {
-        
+
         $this->title = "ERP ABB | Area";
         $this->path = "project/Pleton";
         $this->data = [];
@@ -44,7 +44,7 @@ class AreaController extends AdminBaseController
     {
        //add by request area to  db
         try {
-         
+
             //and add pleton to area last insert id
             $pleton = DB::table('pleton')->insert([
                 'nama' => $request->pleton,
@@ -89,8 +89,8 @@ class AreaController extends AdminBaseController
     public function getDataArea(Request $request)
     {
         try {
-            $project = DB::table('areas')->select('areas.*')->where('areas.branch_id',$request->branch_id)->whereNull('areas.deleted_at')->paginate(10);
-            //foreach project 
+            $project = DB::table('area')->select('area.*')->where('area.branch_id',$request->branch_id)->whereNull('area.deleted_at')->paginate(10);
+            //foreach project
             foreach($project as $key => $value){
                 $pleton = DB::table('pletons')->select('pletons.*')->where('pletons.area_id',$value->id)->whereNull('pletons.deleted_at')->get();
                 $project[$key]->pleton = $pleton;
@@ -105,7 +105,7 @@ class AreaController extends AdminBaseController
     {
         try {
             $project = DB::table('users')->select('users.name','users.id')->get();
-            
+
             return $this->respond($project);
         } catch (\Exception $e) {
             return $this->exceptionError($e->getMessage());

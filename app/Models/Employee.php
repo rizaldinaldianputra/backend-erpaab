@@ -34,6 +34,11 @@ class Employee extends Model
         return $this->belongsTo(Branch::class, 'branch_id', 'id')->withTrashed();
     }
 
+    public function pos()
+    {
+        return $this->belongsTo(Pos::class, 'pos_id');
+    }
+
     public function designation()
     {
         return $this->belongsTo(Designation::class);
@@ -97,4 +102,11 @@ class Employee extends Model
     public function employeeContractBiodata(){
         return $this->hasOne(EmployeeContractBiodata::class, 'employee_id', 'id');
     }
+
+    public function area()
+    {
+        return $this->belongsTo(Area::class, 'area_id');
+    }
+
+    
 }

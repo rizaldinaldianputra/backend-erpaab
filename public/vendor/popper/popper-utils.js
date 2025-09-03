@@ -586,15 +586,15 @@ function computeAutoPlacement(placement, refRect, popper, reference, boundariesE
     }
   };
 
-  const sortedAreas = Object.keys(rects).map(key => _extends({
+  const sortedarea = Object.keys(rects).map(key => _extends({
     key
   }, rects[key], {
     area: getArea(rects[key])
   })).sort((a, b) => b.area - a.area);
 
-  const filteredAreas = sortedAreas.filter(({ width, height }) => width >= popper.clientWidth && height >= popper.clientHeight);
+  const filteredarea = sortedarea.filter(({ width, height }) => width >= popper.clientWidth && height >= popper.clientHeight);
 
-  const computedPlacement = filteredAreas.length > 0 ? filteredAreas[0].key : sortedAreas[0].key;
+  const computedPlacement = filteredarea.length > 0 ? filteredarea[0].key : sortedarea[0].key;
 
   const variation = placement.split('-')[1];
 

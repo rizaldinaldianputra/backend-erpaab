@@ -243,17 +243,17 @@ class RunPayrollService
         //     array_push($extDeduction, $data);
         // }
 
-        if ($employeeSlip->jkk) {
-            $data = [
-                'id' => null,
-                'name' => 'Bpjs Jaminan Kecelakaan Kerja',
-                'payroll_component_id' => null,
-                'value' => (int)$employeeSlip->jkk,
-                'amount' =>  number_format($employeeSlip->jkk, 2, ',', '.')
-            ];
+        // if ($employeeSlip->jkk) {
+        //     $data = [
+        //         'id' => null,
+        //         'name' => 'Bpjs Jaminan Kecelakaan Kerja',
+        //         'payroll_component_id' => null,
+        //         'value' => (int)$employeeSlip->jkk,
+        //         'amount' =>  number_format($employeeSlip->jkk, 2, ',', '.')
+        //     ];
 
-            array_push($extDeduction, $data);
-        }
+        //     array_push($extDeduction, $data);
+        // }
 
         if ($employeeSlip->jht) {
             $data = [

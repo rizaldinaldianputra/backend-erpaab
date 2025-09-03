@@ -24,7 +24,7 @@ class UserSeeder extends Seeder
             ],
             [
                 'name' => 'employee',
-                'email' => 'employee@beetlehr.com',
+                'email' => '    ',
                 'password' => Hash::make('rahasia123'),
                 'role' => ['employee']
             ]
@@ -38,7 +38,7 @@ class UserSeeder extends Seeder
                     'password' => $row["password"],
                 ]);
 
-                // Assign to 
+                // Assign to
                 $user->assignRole($row['role']);
             } catch (\Exception $exception) {
                 $message = '  Email ' . $row['email'] . ' already exists. Do you want to update this email? [y/n]';
@@ -51,7 +51,7 @@ class UserSeeder extends Seeder
                         'name' => $row["name"],
                         'password' => $row["password"],
                     ]);
-                    // Assign to 
+                    // Assign to
                     $user->assignRole($row['role']);
                 }
             }
